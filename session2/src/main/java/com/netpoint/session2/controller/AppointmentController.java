@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @RestController
@@ -40,6 +42,15 @@ public class AppointmentController {
 
         return ResponseEntity.ok(appointmentService.findAppointmentByDoctorId(id));
     }
+    @GetMapping("/availableSlots/doctor/{id}")
+   public ResponseEntity<List<LocalTime>> findByAvailableSlots(@PathVariable Long id,@RequestParam LocalDate date){
 
+        return ResponseEntity.ok(appointmentService.getAvailableSlots(id,date));
+    }
 
+    @GetMapping("/today")
+   public ResponseEntity<List<AppointmentResponseDTO>> findByToday(){
+        return ResponseEntity.ok(appointmentService.findAppointmentsForToday());
+
+    }
 }

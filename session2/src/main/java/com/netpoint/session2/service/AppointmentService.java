@@ -21,6 +21,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class AppointmentService {
@@ -141,13 +142,17 @@ public class AppointmentService {
 
         List<Appointment> bookedAppointments= repo.findByDoctorIdAndAppointmentDate(doctorId,date)
                 .orElseThrow(()->new RuntimeException("no appointments"));
-        List<LocalDateTime> bookedSlots= bookedAppointments.stream()
-                .map(Appointment::getAppointmentTime)
+        List<LocalTime> bookedSlots= bookedAppointments.stream()
+                .map(appointment -> appointment.getAppointmentTime().toLocalTime())
                 .toList();
 
         // 9,9:30,10,10:30
         // slots appointment --> 9:30,10
         //filter--> available
+        return slots.stream()
+                .filter(slot -> !bookedSlots.contains(slot))
+                .filter(slot -> !date.equals(LocalDate.now()) || slot.isAfter(LocalTime.now()))
+                .collect(Collectors.toList());
 
 
 
@@ -155,6 +160,14 @@ public class AppointmentService {
 
 
 
+    public List<AppointmentResponseDTO> findAppointmentsForToday()
+    {
+        LocalDate today=LocalDate.now();
+
+        return repo.findByAppointmentDate(today)
+                .stream().map(appointmentMapper::toDTO)
+                .toList();
+    }
 
 
 

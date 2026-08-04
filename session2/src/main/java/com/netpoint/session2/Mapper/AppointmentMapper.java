@@ -14,7 +14,7 @@ public interface AppointmentMapper {
     @Mapping(source = "patientId",target = "patient.id")
     @Mapping(ignore = true,target = "id")
     @Mapping(ignore=true,target = "createdAt")
-    @Mapping(target="status",defaultValue = "PENDING")
+    @Mapping(target = "status", expression = "java(com.netpoint.session2.Enum.AppointmentStatus.PENDING)")
 
     Appointment toEntity(AppointmentRequestDTO appointmentrequestdto);
     @Mapping(source = "doctor.id",target = "doctorId")

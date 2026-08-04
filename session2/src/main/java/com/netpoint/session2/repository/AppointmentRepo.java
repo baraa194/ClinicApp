@@ -20,7 +20,7 @@ public interface AppointmentRepo extends JpaRepository<Appointment, Long> {
     Optional<List<Appointment>> findByPatientId(int patientId);
     Optional<List<Appointment>> findByDoctorId(Long doctorId);
     Optional<List<Appointment>> findByDoctorIdAndAppointmentDate(Long doctorId, LocalDate appointmentdate);
-
+    List<Appointment> findByAppointmentDate(LocalDate appointmentdate);
 
 
 }
