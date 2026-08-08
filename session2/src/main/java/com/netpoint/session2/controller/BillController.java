@@ -5,11 +5,14 @@ import com.netpoint.session2.DTO.BillResponseDTO;
 import com.netpoint.session2.DTO.payRequestDTO;
 import com.netpoint.session2.Enum.PaymentStatus;
 import com.netpoint.session2.service.BillService;
+import com.netpoint.session2.service.StripeService;
+import com.stripe.exception.StripeException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/bill")
@@ -17,6 +20,9 @@ public class BillController {
 
     @Autowired
     private BillService billService;
+   @Autowired
+   private StripeService stripeService;
+
 
 
     @PostMapping("/appointment/{id}")
@@ -50,6 +56,34 @@ public class BillController {
     public ResponseEntity<BillAnalyticsSummary> getanalyticsSummary()
     {
         return ResponseEntity.ok(billService.findPaymentSummary());
+    }
+    @PostMapping("/checkout/{billId}")
+    public ResponseEntity<Map<String, String>> createCheckoutSession(@PathVariable Long billId) {
+        try {
+            String checkoutUrl = stripeService.createStripeSession(billId);
+            return ResponseEntity.ok(Map.of("checkoutUrl", checkoutUrl));
+        } catch (StripeException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/stripe/webhook")
+    public ResponseEntity<String> handleStripeWebhook(
+            @RequestBody String payload,
+            @RequestHeader(value = "Stripe-Signature", required = false) String sigHeader) {
+
+        try {
+
+            if (sigHeader == null || sigHeader.isBlank()) {
+                sigHeader = "TEST_MODE";
+            }
+
+            stripeService.processWebhook(payload, sigHeader);
+            return ResponseEntity.ok("Webhook processed successfully");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body("Webhook error: " + e.getMessage());
+        }
     }
 
 }

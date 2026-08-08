@@ -15,11 +15,13 @@ public class PatientService {
     @Autowired
     private PatientRepo patientRepo;
 
+
     public Patient savePatient(Patient patient) {
         return patientRepo.save(patient);
     }
     public Patient findPatientById(int id) {
-        return patientRepo.findById(id).orElse(null);
+        return patientRepo.findById(id).orElseThrow(() ->
+                new RuntimeException("Patient not found"));
     }
  public List<Patient> findAllPatients() {
 

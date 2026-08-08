@@ -4,6 +4,7 @@ import com.netpoint.session2.DTO.AppointmentRequestDTO;
 import com.netpoint.session2.DTO.AppointmentResponseDTO;
 import com.netpoint.session2.Enum.AppointmentStatus;
 import com.netpoint.session2.Enum.DayOfWeek;
+import com.netpoint.session2.Exceptions.AppointmentConflictException;
 import com.netpoint.session2.Mapper.AppointmentMapper;
 import com.netpoint.session2.model.Appointment;
 import com.netpoint.session2.model.Doctor;
@@ -54,7 +55,7 @@ public class AppointmentService {
                 .orElseThrow(()->new RuntimeException("Doctor Not Found"));
 
         if(isExist){
-            throw new RuntimeException("this appointment already exists");
+            throw new AppointmentConflictException("Appointment Already Exists");
         }
        Appointment appointment = new Appointment();
        appointment.setAppointmentDate(appointmentRequestDTO.getAppointmentDate());

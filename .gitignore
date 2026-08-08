@@ -1,0 +1,9 @@
+session2/src/main/resources/application.properties
+session2/src/main/resources/application-*.properties
+session2/logs/
+*.log
+*.gz
+target/
+.idea/
+*.iml
+.DS_Store
